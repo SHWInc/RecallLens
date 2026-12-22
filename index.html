@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecallLens · 错题归类</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#183d39;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:auto;padding:32px 5%}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #ccd9d4;padding-bottom:18px}strong{font-size:22px;letter-spacing:-1px}
+small,footer{color:#56706a;font-size:13px}h1{font-size:clamp(26px,4vw,40px);margin:38px 0 22px;letter-spacing:-1px}
+section,article{background:white;border:1px solid #dce6e1;padding:24px;border-radius:18px}
+textarea{font:inherit;width:100%;padding:14px;border:1px solid #b9d2c8;border-radius:10px;background:#fbfcfa;color:inherit;resize:vertical;margin:12px 0}
+button{font:inherit;font-size:14px;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;color:inherit;background:#eaf2ee}
+button:hover{filter:brightness(.93)}#run{background:#155d50;color:white;margin-left:auto}
+nav{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin:16px 0}
+article:first-child{background:#143e38;color:white}article:first-child small{color:#a9d9ca}
+h2{margin:10px 0;font-size:26px}p{margin:8px 0}details{border-top:1px solid #e3ebe8;padding:10px 0;font-size:14px}
+summary{cursor:pointer}b{color:#167360;float:right;margin-left:8px}mark{background:#ddf2bb;color:#234e3c;border-radius:4px;padding:1px 4px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding:20px 4%}article,section{padding:18px}footer{flex-wrap:wrap}}
+</style>
+<main>
+<header><strong>◈ RecallLens</strong><small>数学 / 物理　·　离线运行</small></header>
+<h1>这道题，应该归到哪一类？</h1>
+<section>
+<label for="question">题干或解题困惑</label>
+<textarea id="question" rows="3" maxlength="2000" placeholder="输入一道题，尽量保留关键条件"></textarea>
+<nav><button>传送带</button><button>二次函数</button><button>连接体</button><button>范围外</button><button id="run">分析题目 →</button></nav>
+</section>
+<div class="grid" aria-live="polite">
+<article><small>建议专题</small><h2 id="label"></h2><p id="tip"></p></article>
+<article><small>相似题目 · 展开查看匹配片段</small><div id="matches"></div></article>
+</div>
+<footer><span>6 个专题　/　30 条自编样本</span><span>百分数表示文本相似度，不能当作正确概率。</span></footer>
+</main>
+<script src="data.js"></script><script src="model.js"></script>
+<script>
+const byId = id=>document.getElementById(id);
+const predict = train(samples);
+const input = byId("question");
+function render() {
+  const {label,hits} = predict(input.value);
+  byId("label").textContent = label || "待人工确认";
+  byId("tip").textContent = topics.find(t=>t[0]===label)?.[1] || "请补充题目的关键条件，或检查题目是否属于已覆盖专题。";
+  const list = byId("matches");
+  list.replaceChildren();
+  if (!hits.length) list.textContent="没有找到相似例题。";
+  for (const h of hits) {
+    const item = document.createElement("details");
+    const title = document.createElement("summary");
+    const score = document.createElement("b");
+    score.textContent=(100*h.score).toFixed(1)+"%";
+    title.append(score,h.text);
+    const evidence = document.createElement("mark");
+    evidence.textContent=h.shared.slice(0,5).join(" · ");
+    item.append(title,h.label+"　",evidence);
+    list.append(item);
+  }
+}
+const demos=["滑块滑上水平传送带后，摩擦力方向如何判断？","求抛物线在给定区间上的最小值","如何用隔离法求细线张力","今天下雨吗？"];
+document.querySelectorAll("nav button").forEach((btn,i)=>{
+  btn.onclick=()=>{if(i<demos.length) input.value=demos[i];render()};
+});
+input.oninput=render;
+document.querySelector("nav button").click();
+</script>
+</html>
